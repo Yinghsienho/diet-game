@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>醫美減脂養成遊戲 App - 精緻擬真吉祥物完整版</title>
+    <style>
+        /* 🎨 核心視覺變數 */
+        :root {
+            --main-bg: #FFF4E8;
+            --accent-pink: #FFB7B2;
+            --text-brown: #6D5442;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "PingFang TC", "Helvetica Neue", Helvetica, Arial, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background-color: #F3EAE1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            color: var(--text-brown);
+        }
+
+        /* 📱 手機外框模擬 */
+        .phone-frame {
+            width: 390px;
+            height: 844px;
+            background: #FFFBF7;
+            border: 11px solid #2D2722;
+            border-radius: 46px;
+            box-shadow: 0 25px 60px rgba(93, 74, 60, 0.3);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 動態島 */
+        .dynamic-island {
+            position: absolute;
+            top: 11px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 115px;
+            height: 28px;
+            background: #2D2722;
+            border-radius: 20px;
+            z-index: 999;
+        }
+
+        /* 頂部狀態模擬 */
+        .phone-status {
+            height: 44px;
+            padding: 0 32px 0 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            font-weight: 600;
+            z-index: 100;
+        }
+
+        /* ------------------ 畫面一：主畫面 ------------------ */
+        #screen-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            padding: 0 16px;
+        }
+
+        /* 🏠 精緻擬真客廳背景影像層 🏠 */
+        .living-room-bg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 450px;
+            background-image: url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=600&q=80');
+            background-size: cover;
+            background-position: center;
+            z-index: 1;
+        }
+
+        /* 柔和遮罩 */
+        .living-room-bg-layer::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255, 248, 240, 0.4) 0%, rgba(253, 243, 231, 0.95) 100%);
+        }
+
+        /* 頂部個人資訊 */
+        .header-ui {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+            z-index: 10;
+        }
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .avatar-circle {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 2px solid #FFF;
+            background: #FFB7B2;
+            overflow: hidden;
+        }
+        .avatar-chick {
+            width: 100%; height: 100%; background: #FFF275; position: relative; border-radius: 50%;
+        }
+        .avatar-chick::before {
+            content: ''; position: absolute; top: 12px; left: 10px; width: 4px; height: 4px; background: #333; border-radius: 50%;
+            box-shadow: 16px 0 0 #333;
+        }
+        .avatar-chick::after {
+            content: ''; position: absolute; top: 15px; left: 17px; width: 6px; height: 4px; background: #FF9F1C; border-radius: 4px;
+        }
+        .user-name-tag { font-size: 13px; font-weight: bold; color: #5D4636; }
+        .lv-pill { background: #FFB7B2; color: white; font-size: 10px; padding: 1px 6px; border-radius: 8px; margin-left: 4px; }
+        
+        .coin-pill {
+            background: #FFF;
+            border: 1px solid #FFE3D1;
+            padding: 4px 12px 4px 6px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+        .coin-circle { width: 16px; height: 16px; background: #FFD54F; border-radius: 50%; color: white; text-align: center; line-height: 16px; font-size: 10px; }
+
+        /* 頂部目標與右側小圖示 */
+        .top-row-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 15px;
+            z-index: 10;
+        }
+        .target-box {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 14px;
+            padding: 8px 12px;
+            border: 1px solid #FFEADB;
+            box-shadow: 0 4px 12px rgba(109,84,66,0.06);
+            font-size: 12px;
+        }
+        .target-tag { background: #FF8A8A; color: white; padding: 2px 6px; border-radius: 6px; font-size: 10px; font-weight: bold; display: inline-block; margin-bottom: 4px;}
+        
+        .right-icons { display: flex; gap: 10px; }
+        .icon-btn-circle {
+            width: 40px; height: 40px; background: rgba(255, 255, 255, 0.95); border-radius: 12px; border: 1px solid #FFEADB;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 10px; font-weight: bold;
+        }
+
+        /* 🥚 培育區 🥚 */
+        .egg-growth-section {
+            text-align: center;
+            margin-top: 10px;
+            position: relative;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .growth-title { font-size: 22px; font-weight: bold; color: #5D4636; letter-spacing: 1px; z-index: 5; margin-top: 5px; text-shadow: 0 2px 4px rgba(255,255,255,0.9); }
+        .growth-subtitle { font-size: 13px; color: #8C7361; margin-top: 4px; z-index: 5; text-shadow: 0 1px 2px rgba(255,255,255,0.9); }
+        .growth-subtitle span { color: #FF7B72; font-weight: bold; }
+
+        /* 雞蛋容器 */
+        .egg-nest-container {
+            position: relative;
+            width: 240px;
+            height: 220px;
+            margin-top: 5px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 5;
+        }
+        .nest-base {
+            position: absolute; bottom: 22px; width: 170px; height: 30px;
+            background: rgba(230, 213, 195, 0.85); border-radius: 50%; box-shadow: inset 0 -5px 10px rgba(0,0,0,0.06);
+        }
+        .main-egg {
+            width: 135px;
+            height: 175px;
+            background: linear-gradient(135deg, #FFF6EE 0%, #F5DCCB 50%, #E8C4AE 100%);
+            border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+            box-shadow: inset -12px -15px 30px rgba(109,84,66,0.18), 0 12px 25px rgba(109,84,66,0.15);
+            position: relative;
+            bottom: 12px;
+            z-index: 6;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .egg-spots {
+            position: absolute; width: 10px; height: 14px; background: rgba(214,183,161,0.4); border-radius: 50%; top: 30px; left: 30px;
+            box-shadow: 65px 20px 0 rgba(214,183,161,0.4), -8px 80px 0 rgba(214,183,161,0.4), 70px 70px 0 rgba(214,183,161,0.4);
+        }
+
+        /* ⚡ 破蛋震動與特效 */
+        .egg-shake { animation: eggShakeAnim 0.12s infinite; }
+        .egg-glow { filter: drop-shadow(0 0 20px #FFB7B2) drop-shadow(0 0 40px #FFF); }
+        @keyframes eggShakeAnim {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-3px, 2px) rotate(-3deg); }
+            50% { transform: translate(3px, -1px) rotate(3deg); }
+            75% { transform: translate(-2px, -2px) rotate(-1deg); }
+            100% { transform: translate(2px, 2px) rotate(1deg); }
+        }
+
+        /* 好感度進度條 */
+        .goodwill-card { width: 100%; margin-top: auto; padding: 0 10px; z-index: 10;}
+        .goodwill-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+        .goodwill-bar-bg { width: 100%; height: 16px; background: #EFE6DC; border-radius: 20px; overflow: hidden; border: 1px solid #FFF;}
+        .goodwill-bar-fill { width: 75%; height: 100%; background: linear-gradient(90deg, #FFB7B2, #FFCBB2); border-radius: 20px; transition: width 0.4s ease; }
+
+        /* 🍱 今日飲食紀錄面板 🍱 */
+        .diet-panel {
+            background: white;
+            border-radius: 24px;
+            padding: 14px;
+            margin-top: 10px;
+            margin-bottom: 70px;
+            border: 1px solid #FFEEDB;
+            box-shadow: 0 6px 16px rgba(109,84,66,0.04);
+            z-index: 10;
+        }
+        .diet-title-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .diet-main-title { font-size: 15px; font-weight: bold; color: #5D4636; }
+        .upload-log-btn { background: #FFEBEB; color: #FF8A8A; font-size: 11px; padding: 4px 10px; border-radius: 12px; font-weight: bold; }
+        
+        .meals-row { display: flex; gap: 8px; margin-bottom: 10px; }
+        .meal-card {
+            flex: 1; background: #FFFBF7; border: 1px solid #FFEADB; border-radius: 14px; padding: 8px; text-align: center;
+            position: relative; cursor: pointer; transition: all 0.2s;
+        }
+        .meal-card:hover { background: #FFF3EB; }
+        .meal-time-title { display: flex; justify-content: space-between; font-size: 11px; color: #8C7361; margin-bottom: 6px; font-weight: bold;}
+        .meal-img-placeholder {
+            width: 100%; height: 55px; background: #FFEEDB; border-radius: 8px; margin-bottom: 6px;
+            display: flex; justify-content: center; align-items: center; font-size: 16px;
+            background-size: cover; background-position: center;
+        }
+        .meal-score { font-size: 12px; font-weight: bold; color: #8C7361; }
+        .meal-status-icon { position: absolute; bottom: -4px; right: -4px; width: 16px; height: 16px; background: #4CAF50; color: white; border-radius: 50%; font-size: 10px; line-height: 16px; text-align: center; display: none; }
+        
+        /* AI 營養評分 */
+        .ai-score-box {
+            border-top: 1px solid #F5EBE0; padding-top: 10px; display: flex; flex-direction: column; gap: 6px;
+        }
+        .ai-score-num { font-size: 22px; font-weight: 900; color: #FF7B72; text-align: center; }
+        .ai-tags-row { display: flex; justify-content: space-between; font-size: 11px; margin: 2px 0; }
+        .ai-tag { background: #F3FBF4; color: #2E7D32; padding: 2px 6px; border-radius: 6px; font-weight: bold; }
+        
+        .ai-tips { background: #FFFBF2; border-left: 3px solid #FFB7B2; padding: 6px 10px; font-size: 11px; color: #8C7361; border-radius: 0 6px 6px 0; line-height: 1.4; }
+
+        /* 📸 底部固定大相機按鈕 */
+        .nav-camera-bar {
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 70px; display: flex; justify-content: center; z-index: 90;
+            background: linear-gradient(to top, #FFFBF7 70%, transparent);
+        }
+        .big-camera-trigger {
+            width: 64px; height: 64px; background: linear-gradient(135deg, #FF9A9E, #FFB7B2); border-radius: 50%; position: absolute; top: -15px; border: 5px solid #FFF; box-shadow: 0 6px 16px rgba(255,154,158,0.4); cursor: pointer;
+            display: flex; justify-content: center; align-items: center; color: white; font-size: 24px; transition: transform 0.2s;
+        }
+        .big-camera-trigger:active { transform: scale(0.92); }
+
+        /* ------------------ 畫面二：孵化成功畫面 ------------------ */
+        #screen-hatch {
+            flex: 1;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px 16px;
+            opacity: 0;
+            transition: opacity 0.4s ease;
+            position: relative;
+            background-image: url('https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=600&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        #screen-hatch::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(to bottom, rgba(255, 248, 240, 0.4) 0%, rgba(253, 243, 231, 0.95) 100%);
+            z-index: 1;
+        }
+
+        #screen-hatch > * {
+            position: relative;
+            z-index: 2;
+        }
+
+        .success-ribbon {
+            background: linear-gradient(90deg, #FF9A9E, #FFB7B2);
+            color: white; padding: 8px 40px; border-radius: 20px; font-size: 24px; font-weight: bold;
+            box-shadow: 0 4px 12px rgba(255,154,158,0.3); text-align: center; margin-top: 10px;
+        }
+        .success-sub { font-size: 15px; color: #8C7361; margin-top: 10px; font-weight: 500; text-shadow: 0 1px 2px white; }
+        
+        .mascot-pedestal {
+            width: 220px; height: 220px; margin: 20px 0; position: relative;
+            display: flex; justify-content: center; align-items: center;
+        }
+        .pedestal-light {
+            position: absolute; width: 180px; height: 180px; background: radial-gradient(circle, rgba(255,183,178,0.4) 0%, transparent 70%);
+        }
+        .pedestal-base-ui {
+            position: absolute; bottom: 0; width: 160px; height: 25px; background: #EADBC8; border-radius: 50%; border: 3px solid #FFF; box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+        }
+        
+        .mascot-display-render {
+            width: 170px; height: 170px; z-index: 5; position: relative;
+            display: flex; justify-content: center; align-items: center;
+            font-size: 110px;
+            animation: floatAnim 2.5s infinite ease-in-out;
+            user-select: none;
+        }
+        @keyframes floatAnim {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-12px); }
+        }
+
+        .mascot-name-banner {
+            background: #FF9AA2; color: white; font-size: 18px; font-weight: bold; padding: 5px 30px; border-radius: 15px; margin-bottom: 20px; box-shadow: 0 3px 8px rgba(0,0,0,0.05);
+        }
+
+        .reward-section-card {
+            background: white; border-radius: 24px; border: 1px solid #FFE5D9; width: 100%; padding: 14px;
+            box-shadow: 0 8px 20px rgba(109,84,66,0.08);
+        }
+        .reward-sec-title { text-align: center; font-size: 12px; color: #8C7361; margin-bottom: 12px; font-weight: 500; }
+        
+        .reward-split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .reward-sub-box {
+            background: #FFFDFB; border: 1px solid #FFDCD0; border-radius: 16px; padding: 12px 8px; display: flex; flex-direction: column; align-items: center; text-align: center; position: relative;
+        }
+        .box-badge { position: absolute; top: 0; left: 0; background: #FFB7B2; color: white; font-size: 10px; padding: 2px 6px; border-radius: 14px 0 10px 0; font-weight: bold; }
+        
+        /* 🎫 修改點：新增或沿用專屬 icon 的置中彈性樣式，確保比例完美 */
+        .mini-coupon-preview, .mini-doll-preview { 
+            width: 70px; height: 70px; margin: 12px 0 6px 0; 
+            display: flex; justify-content: center; align-items: center;
+            font-size: 44px;
+            user-select: none;
+        }
+
+        .r-name { font-size: 12px; font-weight: bold; color: #5D4636; }
+        .r-value { font-size: 26px; font-weight: 900; color: #FF7B72; margin: 2px 0; }
+        .r-desc { font-size: 10px; color: #A68E7C; }
+
+        .primary-action-btn {
+            width: 100%; background: #FFB7B2; color: white; border: none; padding: 12px; border-radius: 22px; font-size: 14px; font-weight: bold; cursor: pointer; box-shadow: 0 4px 10px rgba(255,183,178,0.4); transition: background 0.2s;
+        }
+        .primary-action-btn:hover { background: #FF9A9E; }
+    </style>
+</head>
+<body>
+
+<div class="phone-frame">
+    <div class="dynamic-island"></div>
+    <div class="phone-status">
+        <span>14:32 ⏰</span>
+        <span>🔋 100%</span>
+    </div>
+
+    <div id="screen-main">
+        <div class="living-room-bg-layer"></div>
+
+        <div class="header-ui">
+            <div class="user-profile">
+                <div class="avatar-circle"><div class="avatar-chick"></div></div>
+                <div>
+                    <div class="user-name-tag">小雞飼養員<span class="lv-pill">Lv.12</span></div>
+                    <div style="font-size:10px; color:#8C7361; margin-top:2px; text-shadow: 0 1px 1px white;">經驗值進度 68%</div>
+                </div>
+            </div>
+            <div class="coin-pill"><div class="coin-circle">C</div><span id="coin-amount">2,450</span></div>
+        </div>
+
+        <div class="top-row-actions">
+            <div class="target-box">
+                <span class="target-tag">今日目標</span><br>
+                <strong>上傳三餐照片 (<span id="upload-count">0</span> / 3) 🍳</strong>
+            </div>
+            <div class="right-icons">
+                <div class="icon-btn-circle">📅<span style="font-size:8px;margin-top:2px;">每日任務</span></div>
+                <div class="icon-btn-circle">🎁<span style="font-size:8px;margin-top:2px;">獎勵商城</span></div>
+            </div>
+        </div>
+
+        <div class="egg-growth-section">
+            <div class="growth-title">✨ 小雞孵化中 ✨</div>
+            <div class="growth-subtitle">再獲得 <span id="remain-score">250</span> 點就可以孵化囉！</div>
+            
+            <div class="egg-nest-container">
+                <div class="nest-base"></div>
+                <div id="egg-target" class="main-egg" onclick="triggerManualFeed()">
+                    <div class="egg-spots"></div>
+                </div>
+            </div>
+
+            <div class="goodwill-card">
+                <div class="goodwill-header">
+                    <span style="text-shadow: 0 1px 1px white;">Lv.4</span>
+                    <span id="goodwill-text" style="text-shadow: 0 1px 1px white;">好感度 750 / 1000</span>
+                </div>
+                <div class="goodwill-bar-bg">
+                    <div id="goodwill-fill" class="goodwill-bar-fill" style="width: 75%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="diet-panel">
+            <div class="diet-title-row">
+                <span class="diet-main-title">今日飲食紀錄</span>
+                <span class="upload-log-btn">上傳紀錄</span>
+            </div>
+            
+            <div class="meals-row">
+                <div class="meal-card" onclick="clickMeal('b')">
+                    <div class="meal-time-title"><span>早餐</span><span>08:30</span></div>
+                    <div id="placeholder-b" class="meal-img-placeholder">🍞</div>
+                    <div id="score-b" class="meal-score">未上傳</div>
+                    <div id="icon-b" class="meal-status-icon">✓</div>
+                </div>
+                <div class="meal-card" onclick="clickMeal('l')">
+                    <div class="meal-time-title"><span>午餐</span><span>12:45</span></div>
+                    <div id="placeholder-l" class="meal-img-placeholder" style="background-color:#FFEADB;">🥗</div>
+                    <div id="score-l" class="meal-score">未上傳</div>
+                    <div id="icon-l" class="meal-status-icon">✓</div>
+                </div>
+                <div class="meal-card" onclick="clickMeal('d')">
+                    <div class="meal-time-title"><span>晚餐</span><span>18:30</span></div>
+                    <div id="placeholder-d" class="meal-img-placeholder" style="background-color:#FFE3D1;">🥩</div>
+                    <div id="score-d" class="meal-score">未上傳</div>
+                    <div id="icon-d" class="meal-status-icon">✓</div>
+                </div>
+            </div>
+
+            <div class="ai-score-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <span style="font-size:12px; font-weight:bold; color:#8C7361;">✨ AI 營養評分</span>
+                    <div class="ai-score-num"><span id="ai-live-score">--</span> <span style="font-size:12px; font-weight:normal; color:#8C7361;">/ 100</span></div>
+                </div>
+                <div class="ai-tags-row">
+                    <span>🧬 蛋白質 <span class="ai-tag" id="tag-p">--</span></span>
+                    <span>🍞 碳水 <span class="ai-tag" id="tag-c">--</span></span>
+                </div>
+                <div class="ai-tips" id="ai-tips-text">點擊下方「📸相機」或上方「三餐卡片」即可模擬真實照片上傳！系統會給予減脂分析並累積好感度。</div>
+            </div>
+        </div>
+
+        <div class="nav-camera-bar">
+            <div class="big-camera-trigger" onclick="simulateCameraUpload()">📸</div>
+        </div>
+    </div>
+
+    <div id="screen-hatch">
+        <div class="success-ribbon">恭喜孵化成功！</div>
+        <div class="success-sub">你的減脂小夥伴已經長大囉！</div>
+
+        <div class="mascot-pedestal">
+            <div class="pedestal-light"></div>
+            <div class="pedestal-base-ui"></div>
+            <div id="mascot-target-img" class="mascot-display-render">🐣</div>
+        </div>
+
+        <div id="mascot-name-badge" class="mascot-name-banner">增雞 (Zengjii)</div>
+
+        <div class="reward-section-card">
+            <div class="reward-sec-title">可兌換以下獎勵，快去領取你的專屬禮物吧！</div>
+            
+            <div class="reward-split-grid">
+                <div class="reward-sub-box">
+                    <span class="box-badge" style="background:#FF9AA2;">療程優惠</span>
+                    <div id="coupon-preview-slot" class="mini-coupon-preview">🎫</div>
+                    <div id="coupon-name" class="r-name">腹部療程優惠</div>
+                    <div id="coupon-dis-val" class="r-value">95折</div>
+                    <div class="r-desc">下次回診消費可使用</div>
+                    <button class="primary-action-btn" style="padding:4px 12px; font-size:11px; margin-top:8px;">立即兌換</button>
+                </div>
+                
+                <div class="reward-sub-box">
+                    <span class="box-badge" style="background:#B5E2B0;">實體禮品</span>
+                    <div id="doll-preview-slot" class="mini-doll-preview">🐣</div>
+                    <div id="doll-name" class="r-name">兌換 增雞</div>
+                    <div class="r-value" style="font-size:15px; margin:10px 0; color:#5D4636;">實體限量玩偶</div>
+                    <div class="r-desc">親臨診所櫃檯兌換</div>
+                    <button class="primary-action-btn" style="padding:4px 12px; font-size:11px; margin-top:8px; background:#DDD; color:#666; box-shadow:none;">查看方式</button>
+                </div>
+            </div>
+
+            <button class="primary-action-btn" style="background: linear-gradient(90deg, #FF9A9E, #FFCB65);" onclick="resetDemo()">再養一顆新蛋 🥚 (重新展示)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const IMGS = {
+        zengji: "🐣",
+        biji: "🐣",
+        tunji: "🐣"
+    };
+
+    let uploadState = { b: false, l: false, d: false };
+    let currentGoodwill = 750;
+    let totalUploaded = 0;
+    let isHatching = false;
+
+    const aiDatabase = {
+        b: { score: 92, p: "充足", c: "適中", tips: "早餐搭配了全麥三明治與低脂蛋沙拉！Omega-3 有助於修復，非常好！好感度 +80！" },
+        l: { score: 88, p: "充足", c: "適中", tips: "午餐的香煎雞胸肉與高纖花椰菜完美契合減脂期！蛋白質完美。好感度 +90！" },
+        d: { score: 85, p: "充足", c: "偏高", tips: "小提醒：晚餐鮭魚排的油脂非常優質，但澱粉分量可以再減少一些會更棒！❤️ 好感度 +80！" }
+    };
+
+    function clickMeal(type) {
+        if (isHatching || uploadState[type]) return;
+        executeUpload(type);
+    }
+
+    function triggerManualFeed() {
+        if (isHatching) return;
+        
+        currentGoodwill = Math.min(1000, currentGoodwill + 15);
+        updateGoodwillUI();
+        
+        const egg = document.getElementById('egg-target');
+        egg.classList.add('egg-shake');
+        setTimeout(() => {
+            if (currentGoodwill < 840) egg.classList.remove('egg-shake');
+        }, 150);
+    }
+
+    function simulateCameraUpload() {
+        if (isHatching) return;
+        if (!uploadState.b) { executeUpload('b'); }
+        else if (!uploadState.l) { executeUpload('l'); }
+        else if (!uploadState.d) { executeUpload('d'); }
+    }
+
+    function executeUpload(type) {
+        uploadState[type] = true;
+        totalUploaded++;
+        
+        document.getElementById(`placeholder-${type}`).innerText = "";
+        document.getElementById(`placeholder-${type}`).style.backgroundImage = "radial-gradient(circle, #FFF 20%, #FFEADB 100%)";
+        document.getElementById(`placeholder-${type}`).innerHTML = `<span style='font-size:20px;'>${type==='b'?'🥪':type==='l'?'🍗':'🍣'}</span>`;
+        
+        const data = aiDatabase[type];
+        document.getElementById(`score-${type}`).innerText = `${data.score} 分`;
+        document.getElementById(`score-${type}`).style.color = "#4CAF50";
+        document.getElementById(`icon-${type}`).style.display = "block";
+        
+        document.getElementById('upload-count').innerText = totalUploaded;
+        document.getElementById('ai-live-score').innerText = data.score;
+        document.getElementById('tag-p').innerText = data.p;
+        document.getElementById('tag-c').innerText = data.c;
+        document.getElementById('ai-tips-text').innerText = data.tips;
+
+        let currentCoin = parseInt(document.getElementById('coin-amount').innerText.replace(',',''));
+        document.getElementById('coin-amount').innerText = (currentCoin + 150).toLocaleString();
+
+        currentGoodwill = Math.min(1000, currentGoodwill + 90);
+        updateGoodwillUI();
+    }
+
+    function updateGoodwillUI() {
+        document.getElementById('goodwill-text').innerText = `好感度 ${currentGoodwill} / 1000`;
+        document.getElementById('goodwill-fill').style.width = `${(currentGoodwill/1000)*100}%`;
+        document.getElementById('remain-score').innerText = 1000 - currentGoodwill;
+
+        const egg = document.getElementById('egg-target');
+        if (currentGoodwill >= 840 && currentGoodwill < 1000) {
+            egg.classList.add('egg-shake');
+        }
+        if (currentGoodwill >= 1000) {
+            egg.classList.remove('egg-shake');
+            egg.classList.add('egg-glow');
+            startHatchSequence();
+        }
+    }
+
+    function startHatchSequence() {
+        isHatching = true;
+        const egg = document.getElementById('egg-target');
+        egg.style.animation = "eggShakeAnim 0.06s infinite";
+        
+        setTimeout(() => {
+            const mascots = [
+                { name: "增雞 (Zengjii)", id: "zengji", coupon: "腹部增肌減脂療程券", val: "95折" },
+                { name: "臂雞 (Biji)", id: "biji", coupon: "蝴蝶袖緊實修飾券", val: "9折" },
+                { name: "臀雞 (Tunji)", id: "tunji", coupon: "蜜桃臀提拉雕塑券", val: "88折" }
+            ];
+            
+            const result = mascots[Math.floor(Math.random() * mascots.length)];
+            const chosenEmoji = IMGS[result.id];
+            
+            document.getElementById('mascot-target-img').innerText = chosenEmoji;
+            document.getElementById('doll-preview-slot').innerText = chosenEmoji;
+            
+            document.getElementById('mascot-name-badge').innerText = result.name;
+            document.getElementById('doll-name').innerText = `兌換 ${result.id === 'zengji' ? '增雞' : result.id === 'biji' ? '臂雞' : '臀雞'}`;
+            document.getElementById('coupon-name').innerText = result.coupon;
+            document.getElementById('coupon-dis-val').innerText = result.val;
+
+            // 🎫 修改點：移除了舊有的複雜動態樣式（如 clipPath、邊框線等），保持固定的純文字 icon 排版
+            document.getElementById('coupon-preview-slot').innerText = "🎫";
+
+            document.getElementById('screen-main').style.opacity = "0";
+            setTimeout(() => {
+                document.getElementById('screen-main').style.display = "none";
+                const screenHatch = document.getElementById('screen-hatch');
+                screenHatch.style.display = "flex";
+                setTimeout(() => screenHatch.style.opacity = "1", 50);
+            }, 400);
+        }, 1800);
+    }
+
+    function resetDemo() {
+        uploadState = { b: false, l: false, d: false };
+        currentGoodwill = 750;
+        totalUploaded = 0;
+        isHatching = false;
+
+        document.getElementById('upload-count').innerText = "0";
+        document.getElementById('coin-amount').innerText = "2,450";
+        document.getElementById('goodwill-text').innerText = "好感度 750 / 1000";
+        document.getElementById('goodwill-fill').style.width = "75%";
+        document.getElementById('remain-score').innerText = "250";
+        document.getElementById('ai-live-score').innerText = "--";
+        
+        ['p', 'c'].forEach(id => document.getElementById(`tag-${id}`).innerText = "--");
+        document.getElementById('ai-tips-text').innerText = "點擊下方「📸相機」或上方「三餐卡片」即可模擬真實照片上傳！系統會給予減脂 analysis 並累積好感度。";
+
+        const meals = ['b', 'l', 'd'];
+        const icons = ['🍞', '🥗', '🥩'];
+        meals.forEach((m, idx) => {
+            const p = document.getElementById(`placeholder-${m}`);
+            p.style.backgroundImage = "none";
+            p.innerHTML = icons[idx];
+            document.getElementById(`score-${m}`).innerText = "未上傳";
+            document.getElementById(`score-${m}`).style.color = "#8C7361";
+            document.getElementById(`icon-${m}`).style.display = "none";
+        });
+
+        const egg = document.getElementById('egg-target');
+        egg.className = "main-egg";
+        egg.style.animation = "";
+
+        document.getElementById('screen-hatch').style.opacity = "0";
+        setTimeout(() => {
+            document.getElementById('screen-hatch').style.display = "none";
+            const sMain = document.getElementById('screen-main');
+            sMain.style.display = "flex";
+            setTimeout(() => sMain.opacity = "1", 50);
+        }, 400);
+    }
+</script>
+
+</body>
+</html>
